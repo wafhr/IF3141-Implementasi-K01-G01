@@ -45,6 +45,8 @@ class AccountMove(models.Model):
         invoices = self.filtered(lambda move: move.move_type in ("out_invoice", "in_invoice"))
         if invoices.filtered(lambda move: move.move_type == "out_invoice" and not move.tc_outlet_id):
             raise ValidationError(_("Outlet wajib diisi untuk pendapatan non-POS."))
+        if invoices.filtered(lambda move: move.move_type == "in_invoice" and not move.tc_outlet_id):
+            raise ValidationError(_("Outlet wajib diisi untuk tagihan pemasok."))
         if invoices.filtered(lambda move: move.currency_id.is_zero(move.amount_total)):
             raise ValidationError(_("Nilai harus lebih besar dari nol."))
         return super()._post(soft=soft)

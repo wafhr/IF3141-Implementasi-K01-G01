@@ -55,7 +55,7 @@
     <field name="inherit_id" ref="account.view_move_form"/>
     <field name="arch" type="xml">
       <xpath expr="//div[@name='journal_div']" position="after">
-        <field name="tc_outlet_id" readonly="state != 'draft'" required="move_type == 'out_invoice'" options="{'no_create': True}"/>
+        <field name="tc_outlet_id" readonly="state != 'draft'" required="move_type in ('out_invoice', 'in_invoice')" options="{'no_create': True}"/>
         <field name="tc_pos_reference" readonly="1" invisible="move_type != 'entry' or not tc_pos_reference"/>
       </xpath>
     </field>

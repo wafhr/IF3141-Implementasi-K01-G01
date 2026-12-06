@@ -149,13 +149,22 @@ class TestF03F05(TransactionCase):
             ))
         self.assertIn('akun pendapatan POS', str(ctx.exception))
 
-    # ---------------------------------------------- 4. outlet wajib untuk out_invoice
-    def test_04_invoice_without_outlet_rejected_on_post(self):
-        invoice = self.env['account.move'].with_user(self.accounting).create(
-            self._invoice_vals(tc_outlet_id=False))
-        with self.assertRaises(ValidationError) as ctx:
-            invoice.with_user(self.accounting).action_post()
-        self.assertIn('Outlet wajib diisi untuk pendapatan non-POS.', str(ctx.exception))
+    # ---------------------------------------------- 4. outlet wajib saat posting
+    def test_04_documents_without_outlet_rejected_on_post(self):
+        moves = self.env['account.move'].with_user(self.accounting)
+        cases = (
+            (self._invoice_vals, 'Outlet wajib diisi untuk pendapatan non-POS.'),
+            (self._bill_vals, 'Outlet wajib diisi untuk tagihan pemasok.'),
+        )
+        for build_vals, message in cases:
+            with self.subTest(move_type=build_vals()['move_type']):
+                move = moves.create(build_vals(tc_outlet_id=False))
+                with self.assertRaisesRegex(ValidationError, message):
+                    move.action_post()
+                self.assertEqual(move.state, 'draft')
+                move.tc_outlet_id = self.outlet
+                move.action_post()
+                self.assertEqual(move.state, 'posted')
 
     # ---------------------------------------------- 5. data wajib & total
     def test_05_required_data_and_totals(self):
